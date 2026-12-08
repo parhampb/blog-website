@@ -1,0 +1,4 @@
+# Cloudflare Workers static assets redirects (https://developers.cloudflare.com/workers/static-assets/redirects/).
+# Archives are turned off (showArchives: false in sage.config.ts); send old links to the post list.
+/archives /posts/ 301
+/archives/ /posts/ 301

@@ -78,7 +78,8 @@ The domain is registered at Porkbun, with its nameservers pointed at Cloudflare,
 1. The zone must have no other `A`, `AAAA` or `CNAME` records for `parhambakhtiari.me` or `www` (for example Porkbun's parking records, which Cloudflare imports when you add the domain). Cloudflare refuses to attach a custom domain over them.
 2. Deploy. Cloudflare creates the DNS records and the certificates. (Or use **Worker → Settings → Domains & Routes → Add → Custom domain**.)
 3. `www` redirects to the apex with a Redirect Rule in the zone (**Rules → Redirect Rules**, template "Redirect from WWW to root": `www.parhambakhtiari.me/*` → `https://parhambakhtiari.me/${1}`, 301, preserve query string). Redirect Rules run before the Worker. Keep the `www` route: it provides the DNS record and certificate the redirect needs.
-4. Once it's live, you can set `workers_dev` to `false`. Leave `preview_urls` on for PR previews.
+4. `workers_dev` is `false`, so the site isn't served twice (once on `*.workers.dev`). `preview_urls` stays on for PR previews.
+5. Turn on **SSL/TLS → Edge Certificates → Always Use HTTPS** in the zone, so `http://` requests get a 301 to `https://`.
 
 ## Configuration
 
@@ -102,9 +103,10 @@ Set `PUBLIC_CF_WEB_ANALYTICS_TOKEN` to the site token from **Cloudflare → Anal
 
 ## What's customized vs. the theme
 
-- `patches/astro-sage@0.2.1.patch` (applied by pnpm): adds a Projects nav link and `Person` JSON-LD on `/` and `/about/`. After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop it if the theme gains those options).
+- `patches/astro-sage@0.2.1.patch` (applied by pnpm): adds a Projects nav link, `Person` JSON-LD on `/` and `/about/`, `noindex` on `/search/` and the 404 page, drops `/search/` from the sitemap, and skips building `/archives/` while archives are off (the theme's version is a soft 404). After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop it if the theme gains those options).
 - `src/pages/llms.txt.ts`: `/llms.txt`, listing published posts with their descriptions.
 - `src/integrations/cloudflare-web-analytics.ts`: the analytics beacon.
+- `public/_redirects`: `/archives` → `/posts/` (301). `scripts/trailing-slash-redirects.mjs` runs after the build and appends a 301 from every page without its trailing slash (`/about` → `/about/`); without it, Workers static assets answer with a 307.
 
 Everything else comes from the theme: SEO and Open Graph meta, `BlogPosting` JSON-LD, the sitemap, full-content RSS at `/rss.xml` (dev.to and Hashnode can import from it), `robots.txt`, OG images per post, search, tags, series and archives.
 

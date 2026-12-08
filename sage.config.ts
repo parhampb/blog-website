@@ -36,9 +36,9 @@ const config: SageConfig = {
   site: {
     url: "https://parhambakhtiari.me/",
     title: "Parham Bakhtiari",
-    // TODO: a one-line description of the site (meta tags, RSS, llms.txt).
+    // One line: meta tags, RSS, llms.txt.
     description:
-      "TODO: one-line site description, e.g. what you write about and build.",
+      "Notes from a VP of engineering on designing systems that hold up at scale, growing engineers from junior to VP, and what agentic AI changes for both.",
     author: "Parham Bakhtiari",
     // Author URL in JSON-LD. The about page is a safe default.
     profile: "https://parhambakhtiari.me/about/",
@@ -62,9 +62,8 @@ const config: SageConfig = {
   },
   socials: [
     { name: "github", url: "https://github.com/parhampb" },
-    // TODO: uncomment and fill in.
-    // { name: "linkedin", url: "https://www.linkedin.com/in/TODO" },
-    // { name: "x", url: "https://x.com/TODO" },
+    { name: "linkedin", url: "https://www.linkedin.com/in/parham-bakhtiari" },
+    { name: "x", url: "https://x.com/parhambhl" },
     // { name: "mail", url: "mailto:TODO" },
   ],
   // shareLinks: theme default (X, LinkedIn, Bluesky, Reddit, Hacker News, email).

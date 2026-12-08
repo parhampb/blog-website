@@ -11,11 +11,40 @@ index 98f6a1b0f410d3a9bb394d6b42b7d7f1766b0ad0..4bff85498a1eab3f1e0310d1ffcc3409
    { path: "/about", label: t.nav.about },
  ];
  ---
+diff --git a/src/index.ts b/src/index.ts
+index 345ab79c57daf968744faffe26a650fb317435ef..a13bec298e1dd93e5d10557d6bef3f057aa838be 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -395,9 +395,11 @@ export default function astroSage(config: SageConfig): AstroIntegration {
+             }),
+             mdx(),
+             sitemap({
++              // Site patch: search results don't belong in the sitemap.
+               filter: page =>
+-                config.features?.showArchives !== false ||
+-                !page.endsWith("/archives/"),
++                !page.endsWith("/search/") &&
++                (config.features?.showArchives !== false ||
++                  !page.endsWith("/archives/")),
+             }),
+           ],
+           vite: {
+@@ -422,6 +424,10 @@ export default function astroSage(config: SageConfig): AstroIntegration {
+         });
+ 
+         for (const [pattern, entry] of ROUTES) {
++          // Site patch: with archives off, don't build /archives/ at all. The
++          // theme's version answers 200 with the 404 page (a soft 404).
++          if (pattern === "/archives" && config.features?.showArchives === false)
++            continue;
+           injectRoute({ pattern, entrypoint: join(srcDir, entry) });
+         }
+       },
 diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
-index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..69efbf7fa4c6a30edafc0e7491eda12b5e7f6246 100644
+index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..651440cef23ee67700c55b0769f839cd00beb5ae 100644
 --- a/src/layouts/Layout.astro
 +++ b/src/layouts/Layout.astro
-@@ -40,6 +40,21 @@ const {
+@@ -40,6 +40,23 @@ const {
  const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
  // A file, so no trailing slash (getRelativeLocaleUrl would add one).
  const rssHref = `${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`;
@@ -34,13 +63,17 @@ index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..69efbf7fa4c6a30edafc0e7491eda12b
 +          .filter(u => /^https?:/.test(u)),
 +      }
 +    : undefined;
++// Site patch: keep search and the 404 page out of search engines.
++const noindex = /\/(search|404)\/$/.test(pagePath);
  // Crawlers check the declared type against the file.
  const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
    ? "image/jpeg"
-@@ -125,6 +140,14 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
+@@ -125,6 +142,16 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
      <!-- Filled at runtime by theme.ts to match the current background colour -->
      <meta name="theme-color" content="" />
  
++    {noindex && <meta name="robots" content="noindex, follow" />}
++
 +    {personData && (
 +      <script
 +        type="application/ld+json"

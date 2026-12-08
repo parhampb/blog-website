@@ -17,8 +17,8 @@
     { "pattern": "parhambakhtiari.me", "custom_domain": true },
     { "pattern": "www.parhambakhtiari.me", "custom_domain": true }
   ],
-  // workers.dev URL, plus a preview URL for every uploaded version (PR builds).
-  // Once the custom domain is live you can set workers_dev to false.
-  "workers_dev": true,
+  // No workers.dev URL: it would serve a duplicate copy of the site. Preview
+  // URLs for uploaded versions (PR builds) stay on.
+  "workers_dev": false,
   "preview_urls": true
 }
