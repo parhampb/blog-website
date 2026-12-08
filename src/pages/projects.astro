@@ -11,9 +11,21 @@ type Project = {
     url: string;
     tags: string[];
     status?: string;
+    /** Optional link to the blog series or post that covers the project. */
+    writeup?: { label: string; url: string };
 };
 
-const projects: Project[] = [];
+const projects: Project[] = [
+    {
+        name: "Sluice",
+        summary:
+            "An open-source (Apache-2.0), self-hosted customer data and segmentation engine, rebuilt in TypeScript and built in the open with an AI software factory.",
+        url: "https://github.com/parhampb/sluice",
+        tags: ["TypeScript", "Event sourcing", "Apache-2.0"],
+        status: "In progress",
+        writeup: { label: "Read the Building Sluice series", url: "/series/building-sluice/" },
+    },
+];
 
 const title = "Projects";
 const description = "Things I'm building.";
@@ -32,6 +44,11 @@ const description = "Things I'm building.";
                     </h2>
                     {p.status && <p class="status">{p.status}</p>}
                     <p>{p.summary}</p>
+                    {p.writeup && (
+                        <p class="writeup">
+                            <a href={p.writeup.url}>{p.writeup.label} →</a>
+                        </p>
+                    )}
                     <ul class="tags" aria-label={`${p.name} tags`}>
                         {p.tags.map((t) => (
                             <li>{t}</li>
@@ -64,6 +81,12 @@ const description = "Things I'm building.";
     }
     .project p {
         margin-top: 0.5rem;
+    }
+    .writeup a {
+        text-decoration: underline;
+    }
+    .writeup a:hover {
+        color: var(--accent);
     }
     .status {
         font-family: var(--font-ui);
