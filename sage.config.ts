@@ -55,7 +55,7 @@ const config: SageConfig = {
   features: {
     lightAndDarkMode: true,
     dynamicOgImage: true,
-    showArchives: true,
+    showArchives: false,
     showBackButton: false,
     editPost: { enabled: false },
     search: "pagefind",
