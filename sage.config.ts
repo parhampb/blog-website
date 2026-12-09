@@ -43,8 +43,8 @@ const config: SageConfig = {
     // Author URL in JSON-LD. The about page is a safe default.
     profile: "https://parhambakhtiari.me/about/",
     lang: "en",
-    // TODO: your IANA timezone, e.g. "America/Toronto". Affects displayed dates.
-    timezone: "UTC",
+    // IANA timezone for displayed dates.
+    timezone: "Europe/London",
   },
   home: {
     // TODO: a short intro paragraph for the home page (inline HTML allowed).
