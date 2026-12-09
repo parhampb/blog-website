@@ -27,7 +27,7 @@ index 345ab79c57daf968744faffe26a650fb317435ef..d8aa507550a7262ed5cf960ab58af5ee
          }
        },
 diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
-index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..719127d4c3928771f771cb71d0fbd3a3eb8d7585 100644
+index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..3704279c0b337a3d68b8706057d3d9f1269bb7dc 100644
 --- a/src/layouts/Layout.astro
 +++ b/src/layouts/Layout.astro
 @@ -5,6 +5,9 @@ import { getAssetPath } from "@sage/utils/withBase";
@@ -40,7 +40,7 @@ index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..719127d4c3928771f771cb71d0fbd3a3
  
  type Props = {
    title?: string;
-@@ -28,9 +31,12 @@ const icons = {
+@@ -28,14 +31,19 @@ const icons = {
    manifest: has("site.webmanifest"),
  };
  
@@ -48,13 +48,21 @@ index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..719127d4c3928771f771cb71d0fbd3a3
 +const seo = await getPageSeo(Astro.url.pathname);
 +
  const {
-   title = site.title,
+-  title = site.title,
 -  description = site.description,
++  title: pageTitle = site.title,
 +  description = seo.description ?? site.description,
    ogImage = resolveDefaultOgImagePath(config),
    canonicalURL = new URL(Astro.url.pathname, Astro.site).href,
    ogType = "website",
-@@ -125,6 +131,17 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
+   ogImageAlt,
+ } = Astro.props;
++// Site patch: a hand-written <title> for some pages (home, about) wins.
++const title = seo.title ?? pageTitle;
+ 
+ const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
+ // A file, so no trailing slash (getRelativeLocaleUrl would add one).
+@@ -125,6 +133,17 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
      <!-- Filled at runtime by theme.ts to match the current background colour -->
      <meta name="theme-color" content="" />
  

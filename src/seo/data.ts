@@ -32,6 +32,15 @@ export const profile = {
   image: profilePhoto,
 };
 
+/**
+ * <title> (and og:title) overrides. The site title stays the bare name, since
+ * it's also the header logo, the home heading and every other page's suffix.
+ */
+export const titles = {
+  home: "Parham Bakhtiari – Systems, Engineering Leadership & AI",
+  about: "About Parham Bakhtiari – VP of Engineering",
+};
+
 /** Meta descriptions for list pages (the theme's pages pass none). */
 export const descriptions = {
   posts:

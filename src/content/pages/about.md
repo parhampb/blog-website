@@ -1,10 +1,10 @@
 ---
-title: "Hey! It's Me"
+title: "About Parham Bakhtiari"
 description: "Parham's notes on designing systems, leading engineers, and what AI means for both."
 ogImage: "/about/og.png"
 ---
 
-I'm Parham. VP of engineering by day, and that hungry/learning associate engineer by night.
+Hey! It's me, Parham. VP of engineering by day, and that hungry/learning associate engineer by night.
 These days I spend most of my time on the shape of systems rather than the syntax of code.
 This is one of the reasons why I'm starting this website so that I can document my own learnings along the way.
 

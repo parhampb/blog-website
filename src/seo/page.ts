@@ -18,12 +18,15 @@ import {
   profile,
   seriesDescriptions,
   tagIndexMinPosts,
+  titles,
 } from "./data";
 
 type Json = Record<string, unknown>;
 type Post = CollectionEntry<"posts">;
 
 export type PageSeo = {
+  /** <title>, overriding the page's own (home, about). */
+  title?: string;
   /** Meta description, when the page itself doesn't pass one. */
   description?: string;
   noindex: boolean;
@@ -233,7 +236,8 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
 
   if (path === "/search/" || path === "/404/") return { ...NONE, noindex: true };
 
-  if (path === "/") return { ...NONE, jsonLd: graph(website, person) };
+  if (path === "/")
+    return { ...NONE, title: titles.home, jsonLd: graph(website, person) };
 
   if (path === "/about/") {
     const page: Json = {
@@ -247,6 +251,7 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
     };
     return {
       ...NONE,
+      title: titles.about,
       jsonLd: graph(page, person, website, breadcrumbs(["About", url])),
     };
   }
