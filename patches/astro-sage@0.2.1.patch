@@ -27,7 +27,7 @@ index 345ab79c57daf968744faffe26a650fb317435ef..d8aa507550a7262ed5cf960ab58af5ee
          }
        },
 diff --git a/src/layouts/Layout.astro b/src/layouts/Layout.astro
-index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..3704279c0b337a3d68b8706057d3d9f1269bb7dc 100644
+index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..a5e289050abf5780b66f584920511ab24ceacb74 100644
 --- a/src/layouts/Layout.astro
 +++ b/src/layouts/Layout.astro
 @@ -5,6 +5,9 @@ import { getAssetPath } from "@sage/utils/withBase";
@@ -62,10 +62,20 @@ index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..3704279c0b337a3d68b8706057d3d9f1
  
  const socialImageURL = new URL(ogImage, Astro.site ?? Astro.url);
  // A file, so no trailing slash (getRelativeLocaleUrl would add one).
-@@ -125,6 +133,17 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
-     <!-- Filled at runtime by theme.ts to match the current background colour -->
-     <meta name="theme-color" content="" />
+@@ -122,8 +130,24 @@ const ogImageType = /\.jpe?g$/i.test(socialImageURL.pathname)
+       href={new URL(rssHref, Astro.site)}
+     />
  
+-    <!-- Filled at runtime by theme.ts to match the current background colour -->
+-    <meta name="theme-color" content="" />
++    <!--
++      Site patch: the page background per colour scheme (--bg in theme.css),
++      so browser chrome matches before any JS runs. theme.ts then sets both
++      to the current background when the reader toggles the theme.
++    -->
++    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8f2e6" />
++    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1a15" />
++
 +    <!-- Site patch: from src/seo/page.ts -->
 +    {seo.noindex && <meta name="robots" content="noindex, follow" />}
 +    {seo.meta.map(m => <meta property={m.property} content={m.content} />)}
@@ -76,10 +86,9 @@ index cbfc47359d7ceff522a3b7265f1722a54f8e3b1f..3704279c0b337a3d68b8706057d3d9f1
 +        set:html={JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c")}
 +      />
 +    )}
-+
+ 
      <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
      <slot name="head" />
- 
 diff --git a/src/layouts/PostLayout.astro b/src/layouts/PostLayout.astro
 index 0a7cf754f203758004f81161ec5716c36e7a2a42..df7b7e9dd1d70da8352ce5ebf0a9dd814635356e 100644
 --- a/src/layouts/PostLayout.astro
@@ -298,6 +307,35 @@ index 30049885f83cf9836bfc876dbc81cd1ebccd4edb..13b6c2345729f5d20d29c07547f419c8
    >
      <ol class="series-list">
        {posts.map(p => (
+diff --git a/src/scripts/theme.ts b/src/scripts/theme.ts
+index 9ee31c7089ee47827c331fe7fe9c4ff1cb4fb746..b724b77ab03bda4c29d28d549b9bea4c0ab10d6a 100644
+--- a/src/scripts/theme.ts
++++ b/src/scripts/theme.ts
+@@ -28,10 +28,11 @@ function reflect(): void {
+ 
+   // Fill <meta name="theme-color"> with the computed background colour so
+   // Android's browser chrome matches the page background.
++  // Site patch: there are two (light and dark media); set both.
+   const bg = window.getComputedStyle(document.body).backgroundColor;
+   document
+-    .querySelector("meta[name='theme-color']")
+-    ?.setAttribute("content", bg);
++    .querySelectorAll("meta[name='theme-color']")
++    .forEach(meta => meta.setAttribute("content", bg));
+ }
+ 
+ function setup(): void {
+@@ -55,8 +56,8 @@ document.addEventListener("astro:before-swap", event => {
+     ?.getAttribute("content");
+   if (color) {
+     (event as { newDocument: Document }).newDocument
+-      .querySelector("meta[name='theme-color']")
+-      ?.setAttribute("content", color);
++      .querySelectorAll("meta[name='theme-color']")
++      .forEach(meta => meta.setAttribute("content", color));
+   }
+ });
+ 
 diff --git a/src/utils/ogImage.ts b/src/utils/ogImage.ts
 index 4d9698d819cb505e6d65baaa5092a54a5791a8dd..298ebe98830e0751c1130e81a374308300d59c2b 100644
 --- a/src/utils/ogImage.ts
