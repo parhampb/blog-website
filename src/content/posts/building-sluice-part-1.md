@@ -2,7 +2,7 @@
 title: "Building Sluice, part 1: where it started, and where it's going"
 description: "Sluice started life as a Kotlin project. Here's that legacy code, the plan to rebuild it in the open, and the side quest: an AI software factory with guardrails."
 pubDatetime: 2026-12-08T09:00:00Z
-tags: ["sluice", "architecture", "ai", "kotlin", "typescript"]
+tags: ["Sluice", "Architecture", "AI", "Kotlin", "TypeScript"]
 series: "Building Sluice"
 draft: false
 math: false
