@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import astroSage from "astro-sage";
 import sageConfig from "./sage.config";
@@ -12,4 +13,11 @@ export default defineConfig({
     // sage.config.ts has already loaded .env into process.env.
     cloudflareWebAnalytics(process.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN?.trim()),
   ],
+  vite: {
+    // @site/* is this repo's src/, so the theme patch can import site code
+    // (src/seo/page.ts) from inside node_modules.
+    resolve: {
+      alias: { "@site": fileURLToPath(new URL("./src", import.meta.url)) },
+    },
+  },
 });

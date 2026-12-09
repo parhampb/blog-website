@@ -7,7 +7,11 @@
   ],
   "exclude": ["dist", "node_modules/*/**"],
   "compilerOptions": {
-    // The theme's internals (aliased by its Vite config), for llms.txt.
-    "paths": { "@sage/*": ["./node_modules/astro-sage/src/*"] }
+    // The theme's internals (aliased by its Vite config), and this repo's src/
+    // (aliased in astro.config.ts, used by the theme patch).
+    "paths": {
+      "@sage/*": ["./node_modules/astro-sage/src/*"],
+      "@site/*": ["./src/*"]
+    }
   }
 }
