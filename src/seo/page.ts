@@ -52,7 +52,7 @@ const person: Json = {
   ...personRef,
   image: {
     "@type": "ImageObject",
-    url: abs(profile.image.path),
+    url: abs(profile.image.src),
     width: profile.image.width,
     height: profile.image.height,
   },

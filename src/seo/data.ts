@@ -1,6 +1,8 @@
 // Hand-written SEO copy and facts. src/seo/page.ts turns these into meta
 // descriptions and JSON-LD; edit here, not there.
 
+import profilePhoto from "../assets/profile.jpeg";
+
 /** Person facts for JSON-LD (home and about pages; author on posts). */
 export const profile = {
   jobTitle: "VP of Engineering",
@@ -26,8 +28,8 @@ export const profile = {
     "Kotlin",
     "AWS",
   ],
-  /** In public/. Square, at least 112px (Google's minimum). */
-  image: { path: "/profile.jpeg", width: 460, height: 460 },
+  /** Square, at least 112px (Google's minimum). Also the avatar on / and /about/. */
+  image: profilePhoto,
 };
 
 /** Meta descriptions for list pages (the theme's pages pass none). */

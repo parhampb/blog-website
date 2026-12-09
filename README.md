@@ -108,6 +108,7 @@ Set `PUBLIC_CF_WEB_ANALYTICS_TOKEN` to the site token from **Cloudflare → Anal
 - `patches/astro-sage@0.2.1.patch` (applied by pnpm). Kept small: the logic lives in the site, under `src/`, and the patch only hooks it in.
   - `Layout.astro` calls `src/seo/page.ts` (imported as `@site/seo/page`; the alias is in `astro.config.ts`) for every page's meta description fallback, `noindex`, `article:*` meta and JSON-LD. `PostLayout.astro` no longer emits its own `BlogPosting`.
   - The series page shows the hand-written series description as its intro.
+  - The home and about pages show the profile photo (`src/components/Avatar.astro`).
   - Adds a Projects nav link, and skips building `/archives/` while archives are off (the theme's version is a soft 404).
   - After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop the parts the theme gains options for).
 - `src/pages/llms.txt.ts`: `/llms.txt`: who writes the site, then series (in reading order, with their descriptions), standalone posts with dates, projects and pages.
@@ -124,7 +125,7 @@ Everything else comes from the theme: Open Graph and Twitter meta, the sitemap, 
 
 Copy and facts live in `src/seo/data.ts`; `src/seo/page.ts` turns them into tags per page. Edit the data file, not the logic.
 
-- **Person** (`profile` in `data.ts`): job title, employer, university, topics (`knowsAbout`), photo (`public/profile.jpeg`) and `sameAs` (the `socials` in `sage.config.ts`). Declared in full on `/` and `/about/`; every other page refers to it by `@id` (`https://parhambakhtiari.me/#person`), so all pages tie back to one person.
+- **Person** (`profile` in `data.ts`): job title, employer, university, topics (`knowsAbout`), photo (`src/assets/profile.jpeg`, the same file as the avatar on `/` and `/about/`; replace it to change both) and `sameAs` (the `socials` in `sage.config.ts`). Declared in full on `/` and `/about/`; every other page refers to it by `@id` (`https://parhambakhtiari.me/#person`), so all pages tie back to one person.
 - **Per page**:
   | Page | JSON-LD |
   |---|---|

@@ -1,0 +1,38 @@
+---
+// The profile photo (src/assets/profile.jpeg), optimised by Astro: resized
+// for 1x and 2x screens, WebP, with width and height set. Used on the home
+// and about pages through the theme patch.
+import { Image } from "astro:assets";
+import { profile } from "../seo/data";
+import sageConfig from "@sage/config";
+
+type Props = {
+  /** Displayed size in CSS pixels (it's square). */
+  size: number;
+  class?: string;
+  /** Above the fold: load right away. */
+  eager?: boolean;
+};
+
+const { size, class: className, eager = false } = Astro.props;
+---
+
+<Image
+  src={profile.image}
+  alt={`Illustrated portrait of ${sageConfig.site.author}`}
+  width={size}
+  height={size}
+  densities={[1, 2]}
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : undefined}
+  class:list={["avatar", className]}
+/>
+
+<style>
+  .avatar {
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+</style>
