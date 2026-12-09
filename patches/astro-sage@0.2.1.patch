@@ -12,24 +12,10 @@ index 98f6a1b0f410d3a9bb394d6b42b7d7f1766b0ad0..4bff85498a1eab3f1e0310d1ffcc3409
  ];
  ---
 diff --git a/src/index.ts b/src/index.ts
-index 345ab79c57daf968744faffe26a650fb317435ef..a13bec298e1dd93e5d10557d6bef3f057aa838be 100644
+index 345ab79c57daf968744faffe26a650fb317435ef..d8aa507550a7262ed5cf960ab58af5ee31be6bee 100644
 --- a/src/index.ts
 +++ b/src/index.ts
-@@ -395,9 +395,11 @@ export default function astroSage(config: SageConfig): AstroIntegration {
-             }),
-             mdx(),
-             sitemap({
-+              // Site patch: search results don't belong in the sitemap.
-               filter: page =>
--                config.features?.showArchives !== false ||
--                !page.endsWith("/archives/"),
-+                !page.endsWith("/search/") &&
-+                (config.features?.showArchives !== false ||
-+                  !page.endsWith("/archives/")),
-             }),
-           ],
-           vite: {
-@@ -422,6 +424,10 @@ export default function astroSage(config: SageConfig): AstroIntegration {
+@@ -422,6 +422,10 @@ export default function astroSage(config: SageConfig): AstroIntegration {
          });
  
          for (const [pattern, entry] of ROUTES) {
@@ -142,3 +128,26 @@ index 0a7cf754f203758004f81161ec5716c36e7a2a42..df7b7e9dd1d70da8352ce5ebf0a9dd81
      <slot name="head" />
    </Fragment>
  
+diff --git a/src/routes/series/[series].astro b/src/routes/series/[series].astro
+index 30049885f83cf9836bfc876dbc81cd1ebccd4edb..13b6c2345729f5d20d29c07547f419c8c1424a9a 100644
+--- a/src/routes/series/[series].astro
++++ b/src/routes/series/[series].astro
+@@ -8,6 +8,9 @@ import Card from "@sage/components/Card.astro";
+ import { getAllSeries } from "@sage/utils/getSeries";
+ import { postFilter } from "@sage/utils/postFilter";
+ import config from "@sage/config";
++// Site patch: hand-written series intro (src/seo/data.ts).
++import { seriesDescription } from "@site/seo/page";
++import { slugifyStr } from "@sage/utils/slugify";
+ 
+ export async function getStaticPaths() {
+   const posts = (await getCollection("posts")).filter(postFilter);
+@@ -25,7 +28,7 @@ const { name, posts } = Astro.props;
+   <Header />
+   <Main
+     pageTitle={name}
+-    pageDesc={`A series in ${posts.length} parts, in reading order.`}
++    pageDesc={seriesDescription(slugifyStr(name), name, posts.length)}
+   >
+     <ol class="series-list">
+       {posts.map(p => (

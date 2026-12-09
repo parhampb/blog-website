@@ -13,7 +13,12 @@ import { getAllSeries } from "@sage/utils/getSeries";
 import { getUniqueTags } from "@sage/utils/getUniqueTags";
 import { slugifyStr } from "@sage/utils/slugify";
 import { projects } from "../data/projects";
-import { profile } from "./data";
+import {
+  descriptions,
+  profile,
+  seriesDescriptions,
+  tagIndexMinPosts,
+} from "./data";
 
 type Json = Record<string, unknown>;
 type Post = CollectionEntry<"posts">;
@@ -135,6 +140,9 @@ function seriesEntity(name: string, slug: string): Json {
     name,
     url: seriesUrl(slug),
     author: { "@id": PERSON_ID },
+    ...(seriesDescriptions[slug] && {
+      description: seriesDescriptions[slug],
+    }),
   };
 }
 
@@ -257,6 +265,7 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
       author: { "@id": PERSON_ID },
     }));
     const page = collectionPage(url, "Projects", {
+      description: descriptions.projects,
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: code.length,
@@ -297,8 +306,10 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
     };
     return {
       ...NONE,
+      description: descriptions.posts,
       jsonLd: graph(
         collectionPage(url, "Posts", {
+          description: descriptions.posts,
           mainEntity: blog,
         }),
         breadcrumbs(["Posts", abs("/posts/")])
@@ -310,8 +321,10 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
     const series = getAllSeries(published);
     return {
       ...NONE,
+      description: descriptions.series,
       jsonLd: graph(
         collectionPage(url, "Series", {
+          description: descriptions.series,
           mainEntity: itemList(
             series.map(s => ({ url: seriesUrl(s.slug), name: s.name }))
           ),
@@ -325,10 +338,13 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
   if (seriesMatch) {
     const series = getAllSeries(published).find(s => s.slug === seriesMatch[1]);
     if (!series) return NONE;
+    const description = seriesDescription(series.slug, series.name, series.posts.length);
     return {
       ...NONE,
+      description,
       jsonLd: graph(
         collectionPage(url, series.name, {
+          description,
           about: seriesEntity(series.name, series.slug),
           mainEntity: itemList(postItems(series.posts)),
         }),
@@ -341,8 +357,10 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
     const tags = getUniqueTags(all);
     return {
       ...NONE,
+      description: descriptions.tags,
       jsonLd: graph(
         collectionPage(url, "Tags", {
+          description: descriptions.tags,
           mainEntity: itemList(
             tags.map(t => ({ url: abs(`/tags/${t.tag}/`), name: t.tagName }))
           ),
@@ -361,10 +379,14 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
     const posts = published
       .filter(p => p.data.tags.some(t => slugifyStr(t) === tag.tag))
       .sort((a, b) => b.data.pubDatetime.valueOf() - a.data.pubDatetime.valueOf());
+    const description = `Posts by ${site.author} about ${tag.tagName}, newest first.`;
     return {
       ...NONE,
+      description,
+      noindex: tag.count < tagIndexMinPosts,
       jsonLd: graph(
         collectionPage(url, `Posts tagged ${tag.tagName}`, {
+          description,
           mainEntity: itemList(postItems(posts)),
         }),
         breadcrumbs(["Tags", abs("/tags/")], [tag.tagName, tagUrl])
@@ -373,4 +395,12 @@ export async function getPageSeo(pathname: string): Promise<PageSeo> {
   }
 
   return NONE;
+}
+
+/** Hand-written series description, else a generated one. */
+export function seriesDescription(slug: string, name: string, parts: number) {
+  return (
+    seriesDescriptions[slug] ??
+    `${name}: a ${parts}-part series by ${site.author}, in reading order.`
+  );
 }

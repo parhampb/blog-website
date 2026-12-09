@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   astro-sage@0.2.1:
-    hash: 555ea93a3fe2a9ed65e410d6ba5eba331d807c7f569a6232edcb2fa25a90990b
+    hash: 6c765a4b0dc8b171f57bb1c3fadd831c3eee31bef5d3c35c3820f83f13ca361a
     path: patches/astro-sage@0.2.1.patch
 
 importers:
@@ -18,7 +18,7 @@ importers:
         version: 7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       astro-sage:
         specifier: 0.2.1
-        version: 0.2.1(patch_hash=555ea93a3fe2a9ed65e410d6ba5eba331d807c7f569a6232edcb2fa25a90990b)(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(playwright@1.65.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 0.2.1(patch_hash=6c765a4b0dc8b171f57bb1c3fadd831c3eee31bef5d3c35c3820f83f13ca361a)(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(playwright@1.65.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@26.6.6)
@@ -4901,7 +4901,7 @@ snapshots:
       rehype-expressive-code: 0.44.4
       url-extras: 0.1.0
 
-  astro-sage@0.2.1(patch_hash=555ea93a3fe2a9ed65e410d6ba5eba331d807c7f569a6232edcb2fa25a90990b)(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(playwright@1.65.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  astro-sage@0.2.1(patch_hash=6c765a4b0dc8b171f57bb1c3fadd831c3eee31bef5d3c35c3820f83f13ca361a)(@types/node@26.6.6)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(playwright@1.65.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@astrojs/markdown-satteri': 0.3.8
       '@astrojs/mdx': 7.0.8(@astrojs/markdown-satteri@0.3.8)(astro@7.4.13(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))

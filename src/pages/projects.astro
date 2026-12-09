@@ -5,14 +5,18 @@ import Main from "astro-sage/components/Main.astro";
 import Footer from "astro-sage/components/Footer.astro";
 import sageConfig from "@sage/config";
 import { projects } from "../data/projects";
+import { descriptions } from "../seo/data";
 
 const title = "Projects";
-const description = "Things I'm building.";
+const intro = "Things I'm building.";
 ---
 
-<Layout title={`${title} | ${sageConfig.site.title}`} {description}>
+<Layout
+    title={`${title} | ${sageConfig.site.title}`}
+    description={descriptions.projects}
+>
     <Header />
-    <Main pageTitle={title} pageDesc={description}>
+    <Main pageTitle={title} pageDesc={intro}>
         <ul class="projects">
             {projects.map((p) => (
                 <li class="project">
