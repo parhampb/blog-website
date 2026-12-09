@@ -22,7 +22,7 @@ title: "Building Sluice, part 1: ..."
 description: "One line. Used in lists, RSS, link previews and llms.txt."
 pubDatetime: 2026-12-01T09:00:00Z
 modDatetime: 2026-12-03T09:00:00Z   # optional, shows "Updated"
-tags: ["sluice", "architecture"]
+tags: ["Sluice", "Architecture"]   # display case: "AI", "TypeScript" (URLs are lowercased)
 series: "Building Sluice"           # optional, adds "Part N of M" navigation
 draft: true                         # optional, never built
 canonicalURL: "https://..."         # optional, only if the post started elsewhere
@@ -33,6 +33,8 @@ math: false                         # skip KaTeX CSS when there's no math
 
 The theme defines the schema (`astro-sage/content`), which is why the field names differ from the original checklist: `pubDatetime`, `modDatetime` and `canonicalURL`. Every field and writing feature (callouts, footnotes, wiki-links, wide figures) is listed in [the theme's FEATURES.md](https://github.com/chintak/astro-sage/blob/main/FEATURES.md).
 
+- **Tags**: write them as they should read on the page (`"AI"`, `"TypeScript"`). The URL slug is lowercased either way, so `"ai"` and `"AI"` are the same tag, but the label shown comes from whichever post the theme sees first; keep the casing consistent.
+- **`modDatetime`**: set it when you meaningfully update a post. It becomes `dateModified` in the JSON-LD and `article:modified_time`, the freshness signal search and AI engines read.
 - **Drafts**: `draft: true` shows the post under `pnpm dev` with a "Draft" badge. Builds leave it out completely: no page, no RSS entry, no sitemap entry, no llms.txt line.
 - **Scheduled posts**: a future `pubDatetime` publishes on the first build after that time.
 - **Files starting with `_`** are ignored. Use them for notes and templates.
@@ -103,12 +105,49 @@ Set `PUBLIC_CF_WEB_ANALYTICS_TOKEN` to the site token from **Cloudflare → Anal
 
 ## What's customized vs. the theme
 
-- `patches/astro-sage@0.2.1.patch` (applied by pnpm): adds a Projects nav link, `Person` JSON-LD on `/` and `/about/`, `noindex` on `/search/` and the 404 page, drops `/search/` from the sitemap, and skips building `/archives/` while archives are off (the theme's version is a soft 404). After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop it if the theme gains those options).
-- `src/pages/llms.txt.ts`: `/llms.txt`, listing published posts with their descriptions.
+- `patches/astro-sage@0.2.1.patch` (applied by pnpm). Kept small: the logic lives in the site, under `src/`, and the patch only hooks it in.
+  - `Layout.astro` calls `src/seo/page.ts` (imported as `@site/seo/page`; the alias is in `astro.config.ts`) for every page's meta description fallback, `noindex`, `article:*` meta and JSON-LD. `PostLayout.astro` no longer emits its own `BlogPosting`.
+  - The series page shows the hand-written series description as its intro.
+  - Adds a Projects nav link, and skips building `/archives/` while archives are off (the theme's version is a soft 404).
+  - After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop the parts the theme gains options for).
+- `src/pages/llms.txt.ts`: `/llms.txt`: who writes the site, then series (in reading order, with their descriptions), standalone posts with dates, projects and pages.
+- `src/data/projects.ts`: the project list, shared by the Projects page, its JSON-LD and llms.txt.
 - `src/integrations/cloudflare-web-analytics.ts`: the analytics beacon.
-- `public/_redirects`: `/archives` → `/posts/` (301). `scripts/trailing-slash-redirects.mjs` runs after the build and appends a 301 from every page without its trailing slash (`/about` → `/about/`); without it, Workers static assets answer with a 307.
+- `public/_redirects`: `/archives` → `/posts/` (301).
+- Post-build scripts (run by `pnpm build`, after Pagefind):
+  - `scripts/sitemap-drop-noindex.mjs` removes every page with `noindex` from the sitemap.
+  - `scripts/trailing-slash-redirects.mjs` appends a 301 from every page without its trailing slash (`/about` → `/about/`) to `dist/_redirects`; without it, Workers static assets answer with a 307.
 
-Everything else comes from the theme: SEO and Open Graph meta, `BlogPosting` JSON-LD, the sitemap, full-content RSS at `/rss.xml` (dev.to and Hashnode can import from it), `robots.txt`, OG images per post, search, tags, series and archives.
+Everything else comes from the theme: Open Graph and Twitter meta, the sitemap, full-content RSS at `/rss.xml` (dev.to and Hashnode can import from it), `robots.txt`, OG images per post, search, tags and series.
+
+## SEO and structured data
+
+Copy and facts live in `src/seo/data.ts`; `src/seo/page.ts` turns them into tags per page. Edit the data file, not the logic.
+
+- **Person** (`profile` in `data.ts`): job title, employer, university, topics (`knowsAbout`), photo (`public/profile.jpeg`) and `sameAs` (the `socials` in `sage.config.ts`). Declared in full on `/` and `/about/`; every other page refers to it by `@id` (`https://parhambakhtiari.me/#person`), so all pages tie back to one person.
+- **Per page**:
+  | Page | JSON-LD |
+  |---|---|
+  | `/` | `WebSite`, `Person` |
+  | `/about/` | `ProfilePage` (main entity: the Person), `Person`, `WebSite`, breadcrumbs |
+  | Posts | `BlogPosting` (bare title as headline, `dateModified`, keywords from tags, series via `isPartOf` and `position`), breadcrumbs (Home › Series › Post, or Home › Posts › Post) |
+  | `/posts/` | `CollectionPage` with a `Blog` listing every post |
+  | `/series/`, `/series/<name>/` | `CollectionPage` + `ItemList` in reading order; the series as a `CreativeWorkSeries` |
+  | `/tags/`, `/tags/<tag>/` | `CollectionPage` + `ItemList` |
+  | `/projects/` | `CollectionPage` + `ItemList` of `SoftwareSourceCode` (repo, language, license) |
+- **Descriptions**: list pages get theirs from `descriptions` and `seriesDescriptions` in `data.ts`. A new series without an entry gets a generated line; add one (under ~155 characters), since it's also the series page's intro.
+- **`noindex`**: `/search/`, the 404 page, and tag pages with fewer than `tagIndexMinPosts` (2) posts. They come off the sitemap automatically and go back on once a tag has enough posts.
+- **Checking**: paste a built page into https://validator.schema.org or Google's Rich Results Test.
+
+### Planned: link posts to what they're about (3C)
+
+Not built yet; worth doing once Building Sluice has a few parts or a second project shows up.
+
+1. Give each project in `src/data/projects.ts` a stable key (`id: "sluice"`) and emit its `SoftwareSourceCode` on `/projects/` with an `@id` (`https://parhambakhtiari.me/projects/#sluice`).
+2. Add an optional `about` frontmatter field on posts (`about: ["sluice"]`, keys from the projects list). The theme's schema rejects unknown fields, so either extend it via the patch (`astro-sage/content`) or derive it: posts in the "Building Sluice" series are about Sluice, via a `series → project` map in `src/seo/data.ts` (no frontmatter change needed).
+3. In `src/seo/page.ts`, set `BlogPosting.about` to `{ "@id": ".../projects/#sluice" }` (plus `name` and `codeRepository`, since crawlers don't follow `@id` across pages), and add `mentions` for other well-known things a post covers, using Wikipedia or Wikidata URLs in `sameAs` (Kotlin, Kafka, event sourcing).
+4. Reverse link: each project's `subjectOf` lists the posts about it, not just the series page.
+5. `llms.txt`: under each project, list the posts about it.
 
 ## Cross-posting
 
