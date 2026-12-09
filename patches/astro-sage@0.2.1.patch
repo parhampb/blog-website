@@ -197,6 +197,76 @@ index 1ace214b88c2cbff6c268ce335afc88d8eb8e37c..1db1290a501d851ebdef86dac60d05f6
    .hero h1 {
      font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
      line-height: 1.05;
+diff --git a/src/routes/og.png.ts b/src/routes/og.png.ts
+index 5584253b314a53f24f680b671297dba026806c82..e1bdd662d0b733c8dfb8e92de6870d125b56cbf0 100644
+--- a/src/routes/og.png.ts
++++ b/src/routes/og.png.ts
+@@ -1,10 +1,5 @@
+ import type { APIRoute } from "astro";
+-import { renderOgImage } from "@sage/utils/ogImage";
+-import config from "@sage/config";
++// Site patch: the site builds this card (src/og/cards.ts), with the avatar.
++import { siteCard } from "@site/og/cards";
+ 
+-export const GET: APIRoute = () =>
+-  renderOgImage({
+-    title: config.site.title,
+-    subtitle: config.site.description,
+-    footer: new URL(config.site.url).hostname,
+-  });
++export const GET: APIRoute = () => siteCard();
+diff --git a/src/routes/posts/[...slug]/index.astro b/src/routes/posts/[...slug]/index.astro
+index 95ab174193ea6efc401d4a8b4dbc49d2f5b60703..11581e9e3366be10980addd3008bd74528a0230c 100644
+--- a/src/routes/posts/[...slug]/index.astro
++++ b/src/routes/posts/[...slug]/index.astro
+@@ -23,6 +23,8 @@ import { readingTime } from "@sage/utils/readingTime";
+ import { getSeriesPosts } from "@sage/utils/getSeries";
+ import { postFilter } from "@sage/utils/postFilter";
+ import "@sage/styles/post.css";
++// Site patch: cover image under the title (src/components/PostCover.astro).
++import PostCover from "@site/components/PostCover.astro";
+ 
+ export async function getStaticPaths() {
+   const posts = await getCollection("posts");
+@@ -160,6 +162,7 @@ const ogImage = ogImageUrl
+             ))}
+           </ul>
+         )}
++        <PostCover postId={post.id} {title} />
+       </header>
+ 
+       {showToc && (
+diff --git a/src/routes/posts/[...slug]/index.png.ts b/src/routes/posts/[...slug]/index.png.ts
+index 7dd6b7598c34ca4586683f4a68cb7cf3dd5afa88..19dcf7b5b7b4a92104a7cddc58910b114f528d90 100644
+--- a/src/routes/posts/[...slug]/index.png.ts
++++ b/src/routes/posts/[...slug]/index.png.ts
+@@ -1,9 +1,11 @@
+ import type { APIRoute } from "astro";
+ import { type CollectionEntry, getCollection } from "astro:content";
+-import { renderOgImage } from "@sage/utils/ogImage";
+ import { getPostSlug } from "@sage/utils/getPostPaths";
+ import { draftFilter } from "@sage/utils/postFilter";
+ import config from "@sage/config";
++// Site patch: the site builds post cards (src/og/cards.ts), using the post's
++// cover image when it has one.
++import { postCard } from "@site/og/cards";
+ 
+ export async function getStaticPaths() {
+   if (!config.features.dynamicOgImage) {
+@@ -20,11 +22,5 @@ export async function getStaticPaths() {
+   }));
+ }
+ 
+-export const GET: APIRoute = ({ props }) => {
+-  const { data } = props as CollectionEntry<"posts">;
+-  return renderOgImage({
+-    eyebrow: data.series ?? config.site.title,
+-    title: data.title,
+-    footer: `${data.author} · ${new URL(config.site.url).hostname}`,
+-  });
+-};
++export const GET: APIRoute = ({ props }) =>
++  postCard(props as CollectionEntry<"posts">);
 diff --git a/src/routes/series/[series].astro b/src/routes/series/[series].astro
 index 30049885f83cf9836bfc876dbc81cd1ebccd4edb..13b6c2345729f5d20d29c07547f419c8c1424a9a 100644
 --- a/src/routes/series/[series].astro
@@ -220,3 +290,233 @@ index 30049885f83cf9836bfc876dbc81cd1ebccd4edb..13b6c2345729f5d20d29c07547f419c8
    >
      <ol class="series-list">
        {posts.map(p => (
+diff --git a/src/utils/ogImage.ts b/src/utils/ogImage.ts
+index 4d9698d819cb505e6d65baaa5092a54a5791a8dd..298ebe98830e0751c1130e81a374308300d59c2b 100644
+--- a/src/utils/ogImage.ts
++++ b/src/utils/ogImage.ts
+@@ -47,93 +47,160 @@ type OgOptions = {
+   title: string;
+   subtitle?: string;
+   footer: string;
++  /**
++   * Site patch: a round photo beside the text (data: URL, square), on the
++   * left or right.
++   */
++  avatar?: { src: string; side: "left" | "right"; size: number };
++  /**
++   * Site patch: split layout. Text on a cream panel on the left, this image
++   * (data: URL, already cropped to 660×614) filling the right.
++   */
++  image?: string;
+ };
+ 
++const SAGE = "#56704a";
++const node = (type: string, style: Record<string, unknown>, children?: unknown) => ({
++  type,
++  props: { style: { display: "flex", ...style }, children },
++});
++
+ /** Renders a 1200×630 warm-paper OG card to PNG. */
+ export async function renderOgImage({
+   eyebrow,
+   title,
+   subtitle,
+   footer,
++  avatar,
++  image,
+ }: OgOptions) {
+-  const svg = await satori(
++  // Narrower text column in the split layout: smaller type.
++  const split = Boolean(image);
++  const titleSize = split ? 52 : title.length > 60 ? 60 : 72;
++
++  const text = node(
++    "div",
+     {
+-      type: "div",
++      flexDirection: "column",
++      justifyContent: "space-between",
++      flex: 1,
++      height: "100%",
++    },
++    [
++      node(
++        "div",
++        { flexDirection: "column", gap: "20px" },
++        [
++          eyebrow &&
++            node(
++              "div",
++              {
++                fontFamily: "JetBrains Mono",
++                fontSize: split ? 22 : 24,
++                color: "#9c4a24",
++                letterSpacing: "0.06em",
++                textTransform: "uppercase",
++              },
++              eyebrow
++            ),
++          node(
++            "div",
++            {
++              fontSize: titleSize,
++              fontWeight: 600,
++              lineHeight: split ? 1.08 : 1.1,
++              textWrap: "balance",
++            },
++            title
++          ),
++          subtitle &&
++            node(
++              "div",
++              {
++                fontSize: 30,
++                color: "#675c4f",
++                lineHeight: 1.4,
++                textWrap: "balance",
++              },
++              subtitle
++            ),
++        ].filter(Boolean)
++      ),
++      node(
++        "div",
++        {
++          fontFamily: "JetBrains Mono",
++          fontSize: split ? 20 : 24,
++          color: "#675c4f",
++        },
++        footer
++      ),
++    ]
++  );
++
++  const photo =
++    avatar &&
++    ({
++      type: "img",
+       props: {
++        src: avatar.src,
++        width: avatar.size,
++        height: avatar.size,
+         style: {
++          width: avatar.size,
++          height: avatar.size,
++          borderRadius: 9999,
++          border: `6px solid ${SAGE}`,
++          flexShrink: 0,
++        },
++      },
++    } as const);
++
++  const root = image
++    ? node(
++        "div",
++        {
+           width: "100%",
+           height: "100%",
+-          display: "flex",
+-          flexDirection: "column",
+-          justifyContent: "space-between",
+-          padding: "72px 80px",
+           background: "#f8f2e6",
+           color: "#2d2620",
+           fontFamily: "Newsreader",
+-          borderBottom: "16px solid #56704a",
++          borderBottom: `16px solid ${SAGE}`,
+         },
+-        children: [
++        [
++          node("div", { width: 540, height: "100%", padding: "64px 48px 52px 64px" }, [text]),
+           {
+-            type: "div",
++            type: "img",
+             props: {
+-              style: { display: "flex", flexDirection: "column", gap: "20px" },
+-              children: [
+-                eyebrow && {
+-                  type: "div",
+-                  props: {
+-                    style: {
+-                      fontFamily: "JetBrains Mono",
+-                      fontSize: 24,
+-                      color: "#9c4a24",
+-                      letterSpacing: "0.06em",
+-                      textTransform: "uppercase",
+-                    },
+-                    children: eyebrow,
+-                  },
+-                },
+-                {
+-                  type: "div",
+-                  props: {
+-                    style: {
+-                      fontSize: title.length > 60 ? 60 : 72,
+-                      fontWeight: 600,
+-                      lineHeight: 1.1,
+-                      textWrap: "balance",
+-                    },
+-                    children: title,
+-                  },
+-                },
+-                subtitle && {
+-                  type: "div",
+-                  props: {
+-                    style: {
+-                      fontSize: 30,
+-                      color: "#675c4f",
+-                      lineHeight: 1.4,
+-                      textWrap: "balance",
+-                    },
+-                    children: subtitle,
+-                  },
+-                },
+-              ].filter(Boolean),
++              src: image,
++              width: 660,
++              height: 614,
++              style: { width: 660, height: 614 },
+             },
+           },
+-          {
+-            type: "div",
+-            props: {
+-              style: {
+-                fontFamily: "JetBrains Mono",
+-                fontSize: 24,
+-                color: "#675c4f",
+-              },
+-              children: footer,
+-            },
+-          },
+-        ],
+-      },
+-    },
+-    { width: 1200, height: 630, fonts: await loadFonts() }
+-  );
++        ]
++      )
++    : node(
++        "div",
++        {
++          width: "100%",
++          height: "100%",
++          alignItems: "center",
++          gap: avatar ? "60px" : 0,
++          padding: "72px 80px",
++          background: "#f8f2e6",
++          color: "#2d2620",
++          fontFamily: "Newsreader",
++          borderBottom: `16px solid ${SAGE}`,
++        },
++        avatar?.side === "left" ? [photo, text] : [text, photo].filter(Boolean)
++      );
++
++  const svg = await satori(root as Parameters<typeof satori>[0], {
++    width: 1200,
++    height: 630,
++    fonts: await loadFonts(),
++  });
+   const png = await sharp(Buffer.from(svg)).png().toBuffer();
+   return new Response(new Uint8Array(png), {
+     headers: { "Content-Type": "image/png" },

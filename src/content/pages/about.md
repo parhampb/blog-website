@@ -1,6 +1,7 @@
 ---
 title: "Hey! It's Me"
 description: "Parham's notes on designing systems, leading engineers, and what AI means for both."
+ogImage: "/about/og.png"
 ---
 
 I'm Parham. VP of engineering by day, and that hungry/learning associate engineer by night.

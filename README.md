@@ -26,7 +26,7 @@ tags: ["Sluice", "Architecture"]   # display case: "AI", "TypeScript" (URLs are 
 series: "Building Sluice"           # optional, adds "Part N of M" navigation
 draft: true                         # optional, never built
 canonicalURL: "https://..."         # optional, only if the post started elsewhere
-ogImage: "./cover.png"              # optional, otherwise one is generated
+ogImage: "./cover.png"              # optional, otherwise one is generated (see "Cover images")
 math: false                         # skip KaTeX CSS when there's no math
 ---
 ```
@@ -35,6 +35,7 @@ The theme defines the schema (`astro-sage/content`), which is why the field name
 
 - **Tags**: write them as they should read on the page (`"AI"`, `"TypeScript"`). The URL slug is lowercased either way, so `"ai"` and `"AI"` are the same tag, but the label shown comes from whichever post the theme sees first; keep the casing consistent.
 - **`modDatetime`**: set it when you meaningfully update a post. It becomes `dateModified` in the JSON-LD and `article:modified_time`, the freshness signal search and AI engines read.
+- **Cover images**: drop an illustration at `src/assets/og-backgrounds/<slug>.webp` (16:9, ideally 2400px+ wide, compressed before committing so git history stays small). The post then shows it under the title, and its social card becomes the split layout: title on a cream panel, the right two-thirds of the image beside it, so keep the subject in the centre-right. No frontmatter needed; posts without one keep the text-only card.
 - **Drafts**: `draft: true` shows the post under `pnpm dev` with a "Draft" badge. Builds leave it out completely: no page, no RSS entry, no sitemap entry, no llms.txt line.
 - **Scheduled posts**: a future `pubDatetime` publishes on the first build after that time.
 - **Files starting with `_`** are ignored. Use them for notes and templates.
@@ -108,7 +109,8 @@ Set `PUBLIC_CF_WEB_ANALYTICS_TOKEN` to the site token from **Cloudflare → Anal
 - `patches/astro-sage@0.2.1.patch` (applied by pnpm). Kept small: the logic lives in the site, under `src/`, and the patch only hooks it in.
   - `Layout.astro` calls `src/seo/page.ts` (imported as `@site/seo/page`; the alias is in `astro.config.ts`) for every page's meta description fallback, `noindex`, `article:*` meta and JSON-LD. `PostLayout.astro` no longer emits its own `BlogPosting`.
   - The series page shows the hand-written series description as its intro.
-  - The home and about pages show the profile photo (`src/components/Avatar.astro`).
+  - The home and about pages show the profile photo (`src/components/Avatar.astro`), and posts show their cover image (`src/components/PostCover.astro`).
+  - Social cards come from `src/og/cards.ts`: `/og.png` (home and the default) and `/posts/<slug>/index.png` are theme routes pointed at it, and the theme's renderer gained avatar and split (cover image) layouts. `/about/og.png` is a site route (`src/pages/about/og.png.ts`), set as the about page's `ogImage`.
   - Adds a Projects nav link, and skips building `/archives/` while archives are off (the theme's version is a soft 404).
   - After `pnpm update astro-sage`, re-create it with `pnpm patch astro-sage` (or drop the parts the theme gains options for).
 - `src/pages/llms.txt.ts`: `/llms.txt`: who writes the site, then series (in reading order, with their descriptions), standalone posts with dates, projects and pages.

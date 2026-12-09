@@ -1,0 +1,36 @@
+---
+// A post's cover image (src/assets/og-backgrounds/<slug>.*), shown under the
+// post title. Renders nothing for posts without one. Added to the theme's
+// post page through the patch.
+import { Image } from "astro:assets";
+import { getCover } from "../og/covers";
+
+type Props = { postId: string; title: string };
+const { postId, title } = Astro.props;
+const cover = getCover(postId);
+---
+
+{cover && (
+  <figure class="post-cover">
+    <Image
+      src={cover.image}
+      alt={`Illustrated cover for “${title}”`}
+      widths={[640, 960, 1280, 1920]}
+      sizes="(min-width: 46rem) 44rem, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </figure>
+)}
+
+<style>
+  .post-cover {
+    margin-top: 1.75rem;
+  }
+  .post-cover :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+  }
+</style>
